@@ -43,6 +43,6 @@ module.exports = {
     filename: '.bundle.js',
   },
   devServer: {
-    port: 8000
+    port: 800
   }
 };
