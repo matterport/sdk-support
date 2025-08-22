@@ -9,6 +9,9 @@ export default defineConfig({
     react(),
     tsconfigPaths()
   ],
+  server: {
+    host: '127.0.0.1',
+  },
   build: {
     // Disables the preload.
     modulePreload: false,

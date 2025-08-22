@@ -15,6 +15,7 @@
     "install": "yarn run matterport-assets common/public/assets"
   },
   "dependencies": {
+    "three": "0.176.0",
     "prettier": "^3.5.3",
     "@matterport/webcomponent": "^0.1.45"
   }
