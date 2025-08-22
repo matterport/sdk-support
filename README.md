@@ -6,11 +6,9 @@ A Monorepo with Vite / React / Typescript
 
 ## Setup Guide.
 
-1. Install [pnpm](https://pnpm.io/installation)
-2. pnpm install
-3. cp .sdk_examples.config.example.json .sdk_examples.config.json
-4. Add your SDK Key to the config file
-5. pnpm dev
+1. yarn install
+2. cp .sdk_examples.config.example.json .sdk_examples.config.json
+3. Add your SDK Key to the config file
 
 ## Examples
 

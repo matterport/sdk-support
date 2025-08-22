@@ -10,8 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@common/components": "workspace:*",
-    "@common/utils": "workspace:*",
+    "@common/components": "0.0.0",
+    "@common/utils": "0.0.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "vite-tsconfig-paths": "^5.1.4"
