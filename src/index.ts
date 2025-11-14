@@ -7,24 +7,25 @@ import type {
 
 import { getPMEAccessToken } from "./pme.ts";
 
-/*==================
-  Showcase Variables
-*==================*/
+/**
+ * Showcase Varibles
+ */
 const showcaseIframe = document.getElementById("showcase") as HTMLIFrameElement;
+const GOV_KEY = process.env.GOV_KEY || "";
 const DOMAIN = "gc1-app.matterport.com";
 const MODEL_ID = ""; // Set your Model SID here
-const GOV_KEY = process.env.GOV_KEY || "";
 
 console.log("=== GOV_KEY:", GOV_KEY);
 
-/*================
-  Initialized PME
-=================*/
+/**
+ * Connect to MpSdk 
+ * @param accessToken 
+ */
 const setupPME = async (accessToken: any) => {
   // Construct the src URL for the iframe
   const src = `/bundle/showcase.html?m=${MODEL_ID}&play=1&qs=1&apiHost=https://${DOMAIN}&applicationKey=${GOV_KEY}`;
 
-  // Set iFrame src
+  // Set iframe src
   showcaseIframe.setAttribute("src", src);
 
   // When the iframe is loaded
@@ -56,10 +57,10 @@ const setupPME = async (accessToken: any) => {
   });
 };
 
-/*====================================
-  Get Access Token & generate the 
-  PME link to set it to the iframe src
-======================================*/
+/**
+ * Get PME Access Token
+ * @param MODEL_ID
+ */
 getPMEAccessToken(MODEL_ID) // Get Access Token
   .then((accessToken: any) => {
     setupPME(accessToken);

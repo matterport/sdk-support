@@ -84,7 +84,7 @@ const createMatterportEmbedLink = async (
  * @returns {Promise<string>} - A promise that resolves to the access token.
  * @see: https://matterport.github.io/showcase-sdk/oauth_private_model_embed.html#authorizing-to-the-matterport-api
 */
-export const getOauthAccessToken = async (): Promise<any> => {
+const getOauthAccessToken = async (): Promise<any> => {
   const OAUTH_ENDPOINT = `https://${GOV_DOMAIN}/api/oauth/token`;
   // Create URLSearchParams
   const params = new URLSearchParams();
@@ -121,6 +121,7 @@ export const getOauthAccessToken = async (): Promise<any> => {
 
 // Generate a Matterport Embed Link
 export const getPMEAccessToken: any = async (modelSid: string) => {
+  // My default values
   let accessToken = "";
   let expires = 0;
 
@@ -130,6 +131,7 @@ export const getPMEAccessToken: any = async (modelSid: string) => {
       accessToken = token.access_token;
     })
     .catch((error) => {
+      // For debugging purposes
       console.error("=== [getOauthAccessToken]", error);
     });
 
@@ -141,6 +143,7 @@ export const getPMEAccessToken: any = async (modelSid: string) => {
         expires = token.validUntil || "";
       })
       .catch((error) => {
+        // For debugging purposes
         console.error("=== [Error] creating Matterport Embed Link:", error);
         throw error;
       });

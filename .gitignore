@@ -4,18 +4,10 @@ bundle
 # node modules
 node_modules
 
-# source
-privatekey.ts
-
 # Config
 package-lock.json
 .DS_Store
 .env
 
-
-# Src
-index1.ts
-generateDeepLink.ts
-PathFinderSweepCreateGraph.ts
-VideoTagTest.ts
-refresher-example.ts
+# Folders
+examples
