@@ -3,7 +3,8 @@
 
 ## Getting Started
 ### Step 2 - Add credentials
-1) Unzip from this root project, `showcase-bundle_25.7.1_webgl-818-g55ca17aa5f.zip`
+1) Download Bundle, `https://static.matterport.com/showcase-sdk/bundle/showcase-bundle_25.7.1_webgl-818-g55ca17aa5f.zip.zip`
+- Get the latest version from, https://matterport.github.io/showcase-sdk/sdkbundle_home.html#latest-version
 2) Rename `showcase-bundle` to `bundle`
 
 ### Step 2 - Add credentials
