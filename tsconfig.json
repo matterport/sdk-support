@@ -3,24 +3,17 @@
     "outDir": "./dist/",
     "sourceMap": true,
     "noImplicitAny": true,
-    "module": "ES2020",
     "moduleResolution": "node",
-    "target": "ES2020",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "noImplicitReturns": true,
     "noEmitOnError": true,
     "noUnusedLocals": true,
     "esModuleInterop": true,
-    "lib": ["ES2020", "dom"],
-    "noEmit":true,
-    "allowImportingTsExtensions": true,  // https://www.typescriptlang.org/tsconfig/#allowImportingTsExtensions
-    // "paths": {
-    //   "../bundle/sdk": ["../bundle/sdk/sdk.d.ts"] // Or the actual path
-    // },
-    // "typeRoots": [
-    //   "./node_modules/@types",
-    //   "./bundle/sdk.d.ts" // Add your bundle directory if needed
-    // ],
+    "module": "ES6",
+    "target": "ES6",
+    "lib": ["ES6", "dom"]
   },
-  "include": ["*.ts","*.d.ts", "src/**/*.ts","./bundle/**/*.ts"],
-  "exclude": ["dist", "node_modules"]
+  "include": ["src/**/*.ts", "bundle/**/*.ts"],
+  "exclude": ["node_modules"]
 }

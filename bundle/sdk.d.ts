@@ -1,4 +1,4 @@
-// 25.3.4_webgl-403-g7d2911f42d
+// 25.7.1_webgl-818-g55ca17aa5f
 /// <reference types="webxr" />
 
 import * as THREE from 'three';
@@ -31,6 +31,14 @@ export type Orientation = {
 	yaw: number;
 	pitch: number;
 	roll: number;
+};
+/**
+ * An orientation described with Euler-like angles in degrees in YXZ order.
+ */
+export type EulerAngle = {
+	y: number;
+	x: number;
+	z: number;
 };
 export type Size = {
 	w: number;
@@ -94,12 +102,28 @@ export interface ICondition<DataT> {
 }
 /**
  * A data object that can have its changes observed via subscribing an [[IObserver]] or [[ObserverCallback]]
+ * or waited on for a specific condition to be met.
  * @param <DataT> The type of the data being observed.
  */
 export interface IObservable<DataT> {
 	/**
 	 * Subscribe to changes on this object.
 	 * When this observable detects a change, the `observer` provided will be called with the data associated with this observable.
+	 *
+	 * ```typescript
+	 * // Example: subscribe to changes in the app state
+	 * sdk.App.state.subscribe((appState) => {
+	 *   console.log(`App state changed to: ${appState.phase}`);
+	 * });
+	 * ```
+	 * or:
+	 * ```typescript
+	 * sdk.App.state.subscribe({
+	 *   onChanged(appState) {
+	 *     console.log(`App state changed to: ${appState.phase}`);
+	 *   }
+	 * });
+	 * ```
 	 * @param observer
 	 * @returns {ISubscription} A subscription that can be used to remove the subscribed observer.
 	 */
@@ -107,8 +131,23 @@ export interface IObservable<DataT> {
 	/**
 	 * Wait for a specific condition on this object to be met.
 	 * When this observable detects a change, the `condition` provided will be called. When the `condition` returns true, the returned Promise will be resolved.
+	 *
+	 * ```typescript
+	 *  // Example: pause execution of code until the app state is in the "playing" phase
+	 *  await sdk.App.state.waitUntil(
+	 *   appState => appState.phase == sdk.App.Phase.PLAYING
+	 *  );
+	 * ```
+	 * or:
+	 * ```typescript
+	 * await sdk.App.state.waitUntil({
+	 *   waitUntil(appState) {
+	 *     return appState.phase == sdk.App.Phase.PLAYING;
+	 *   }
+	 * });
+	 * ```
 	 * @param {ICondition | ConditionCallback} condition
-	 * @returns {Promise<void>} A promise that is resolved when `condition` returns true.
+	 * @returns {Promise<DataT>} A promise that is resolved when `condition` returns true.
 	 */
 	waitUntil(condition: ICondition<DataT> | ConditionCallback<DataT>): Promise<DataT>;
 }
@@ -131,28 +170,57 @@ export interface IMapObserver<ItemT> {
 	onCollectionUpdated?(collection: Dictionary<ItemT>): void;
 }
 /**
- * A map that can have its changes observed via subscribing an [[IMapObserver]]
- *
- * For each observer subscribed to this `IObservableMap`:
- * - `observer.onAdded` will be called when an item is added to the collection
- * - `observer.onRemoved` will be called when an item is removed from the collection
- * - `observer.onUpdated` will be called when an item has some of its properties changed
- * - `observer.onCollectionUpdated` will be called when some set of the above events have occured (item added/removed/updated)
- *
- * When first subscribing, the observers' `onAdded` will be called for each item in the collection, and then again as items are added.
- * Alternatively, the `onCollectionUpdated` will always give an up-to-date view of the collection.
- * `onCollectionUpdated`, on first subscription, will be called once with the entire collection, and then again as changes to the collection  occur.
+ * A map that can have its changes observed via subscribing an [[IMapObserver]] or that can
+ * be waited on for a specific condition to be met.
  *
  * @param <ItemT> The type of the items in the map being observed.
  */
 export interface IObservableMap<ItemT> {
 	/**
-	 * Subscribe to changes in this map.
-	 * When this observable detects a change, the `observer` provided will have its `onAdded`, `onRemoved`, and/or `onUpdated` called.
-	 * @param observer
-	 * @returns {ISubscription} A subscription that can be used to remove the subscribed observer.
-	 */
+	  * Subscribe to changes in this map.
+	  *
+	  * When this observable detects a change, the `observer` provided will have its `onAdded`, `onRemoved`, and/or `onUpdated` called.
+	  * - `observer.onAdded` will be called when an item is added to the collection
+	  * - `observer.onRemoved` will be called when an item is removed from the collection
+	  * - `observer.onUpdated` will be called when an item has some of its properties changed
+	  * - `observer.onCollectionUpdated` will be called after some set of the above events have occured (item added/removed/updated)
+	  *
+	  * When first subscribing, the observers' `onAdded` will be called for each item in the collection.
+	  * The same is true for `onCollectionUpdated` which provides the latest view of the entire collection
+	  * `onCollectionUpdated` and `onAdded` continue to fire as changes to the collection occur.
+	  *
+	  * ```typescript
+	  * const subscription = sdk.Tag.data.subscribe({
+	  *   onAdded: (index, item, collection) => {
+	  *     console.log(`Tag added at index ${index}:`, item);
+	  *   },
+	  *   onRemoved: (index, item, collection) => {
+	  *     console.log(`Tag removed from index ${index}:`, item);
+	  *   },
+	  *   onUpdated: (index, item, collection) => {
+	  *     console.log(`Tag updated at index ${index}:`, item);
+	  *   },
+	  *   onCollectionUpdated: (collection) => {
+	  *     console.log('Current collection of tags:', collection);
+	  *   }
+	  * });
+	  * ```
+	  * @param observer
+	  * @returns {ISubscription} A subscription that can be used to remove the subscribed observer.
+	  */
 	subscribe(observer: IMapObserver<ItemT>): ISubscription;
+	/**
+	 * Wait for a specific condition on this map to be met.
+	 * When this observable detects a change, the `condition` provided will be called. When the `condition` returns true, the returned Promise will be resolved.
+	 *
+	 * ```typescript
+	 * // Get the tag collection to use in your application
+	 * const tags: MpSdk.Dictionary<MpSdk.Tag.TagData> = await props.sdk.Tag.data.waitUntil( () => true );
+	 * ```
+	 * @param {ICondition | ConditionCallback} condition
+	 * @returns {Promise<void>} A promise that is resolved when `condition` returns true.
+	 */
+	waitUntil(condition: ICondition<Dictionary<ItemT>> | ConditionCallback<Dictionary<ItemT>>): Promise<Dictionary<ItemT>>;
 }
 /**
  * A homogenous collection of items indexable by string like a standard JavaScript object.
@@ -185,13 +253,13 @@ export interface IDisposable {
 declare function disconnect(): void;
 export declare namespace App {
 	/**
-	 * @hidden
-	 * @internal
-	 */
-	/**
 	* `version` - allows segmenting the data by version.
 	* `records` - accepts an object of records to be reported.
 	* `alwaysTrack` - will disable the default filter that ignores subsequent tracking of the same fact.
+ 
+	* @hidden
+	* @internal
+	* @experimental
 	*/
 	type TrackOptionsT = {
 		version?: number;
@@ -436,9 +504,6 @@ export interface App {
 	 * @param eventType the name of the fact. This name should be uniquely defined for each fact.
 	 * @param options an object that optionally supports a version and an object of records to be reported.
 	 *
-	 * @hidden
-	 * @internal
-	 *
 	 * ```
 	 * mpSdk.App.track('overlay-click',
 	 * {
@@ -450,6 +515,10 @@ export interface App {
 	 *    alwaysTrack: false,
 	 * })
 	 * ```
+	 *
+	 * @hidden
+	 * @internal
+	 *
 	 */
 	track(eventType: string, options?: App.TrackOptionsT): void;
 }
@@ -543,6 +612,7 @@ export declare namespace Asset {
 		get(): Promise<T>;
 		onStale?: () => Promise<void>;
 		validUntil: Date | null;
+		getCurrentValue(): T;
 	};
 }
 export interface Asset {
@@ -1032,8 +1102,43 @@ export interface Camera {
 	 */
 	zoom: IObservable<Camera.ZoomData>;
 }
-export declare namespace Conversion { }
+export declare namespace Conversion {
+	namespace TransformType {
+		enum Coordinates {
+			TO_API = "coordinatesToAPI",
+			TO_SDK = "coordinatesToSDK"
+		}
+		enum SweepRotation {
+			TO_API = "sweepRotationToAPI",
+			TO_SDK = "sweepRotationToSDK"
+		}
+		enum CameraRotation {
+			TO_API = "cameraRotationToAPI",
+			TO_SDK = "cameraRotationToSDK"
+		}
+	}
+}
 export interface Conversion {
+	TransformType: typeof Conversion.TransformType;
+	/**
+	 * Converts a 3D position or rotation between API and SDK orientations
+	 *
+	 *  @returns An object containing the conversion functions for each operator
+	 *
+	 * ```ts
+	 * // Convert API Coordinates to SDK Coordinates:
+	 * const apiCoords: Vector3 = { x: 1, y: 2, z: 3 };
+	 * const conversionFunction = mpSdk.Conversion.TransformType.Coordinates.TO_SDK;
+	 * const sdkCoords: Vector3 = mpSdk.Conversion.basisChange(apiCoords, conversionFunction);
+	 *
+	 * // Convert SDK Sweep Rotation to API Sweep Rotation:
+	 * const sdkSweepRotation: Quaternion = { x: 0, y: 0, z: 0, w: 1 };
+	 * const conversionFunction = mpSdk.Conversion.TransformType.SweepRotation.TO_API;
+	 * const apiSweepRotation: Quaternion = mpSdk.Conversion.basisChange(sdkSweepRotation, conversionFunction);
+	 * ```
+	 */
+	basisChange(operand: Vector3, operation: Conversion.TransformType.Coordinates): Vector3;
+	basisChange(operand: Quaternion, operation: Conversion.TransformType.SweepRotation | Conversion.TransformType.CameraRotation): Quaternion;
 	/**
 	 * Converts a position of an object in 3d to the pixel coordinate on the screen
 	 *
@@ -1042,16 +1147,16 @@ export interface Conversion {
 	 * @param windowSize The current size of the Showcase player
 	 * @param result An optional, pre-allocated Vector3 to store the result
 	 *
-	 * ```
-	 * var showcase = document.getElementById('showcaseIframe');
-	 * var showcaseSize = {
+	 * ```ts
+	 * const showcase = document.getElementById('showcaseIframe');
+	 * const showcaseSize = {
 	 *  w: showcase.clientWidth,
 	 *  h: showcase.clientHeight,
 	 * };
-	 * var cameraPose; // get pose using: mpSdk.Camera.pose.subscribe
-	 * var mattertag; // get a mattertag from the collection using: mpSdk.Mattertag.getData
+	 * const cameraPose; // get pose using: mpSdk.Camera.pose.subscribe
+	 * const mattertag; // get a mattertag from the collection using: mpSdk.Mattertag.getData
 	 *
-	 * var screenCoordinate = mpSdk.Conversion.worldToScreen(mattertag.anchorPosition, cameraPose, showcaseSize)
+	 * const screenCoordinate = mpSdk.Conversion.worldToScreen(mattertag.anchorPosition, cameraPose, showcaseSize)
 	 * ```
 	 */
 	worldToScreen(worldPos: Vector3, cameraPose: Camera.Pose, windowSize: Size, result?: Vector3): Vector3;
@@ -2368,7 +2473,7 @@ export declare namespace Sweep {
 		placementType: Placement;
 		neighbors: string[];
 		position: Vector3;
-		rotation: Vector3;
+		rotation: EulerAngle;
 		floor: number;
 	};
 	type ObservableSweepData = {
@@ -2382,8 +2487,18 @@ export declare namespace Sweep {
 		placementType: Placement;
 		neighbors: string[];
 		position: Vector3;
-		rotation: Vector3;
+		rotation: EulerAngle;
+		/**
+		 * The position of the sweep puck below the panorama.
+		 */
+		puckPosition: Vector3;
 		floorInfo: SweepFloorInfo | EmptySweepFloorInfo;
+		/** @hidden */
+		roomInfo: SweepRoomInfo;
+	};
+	/** @hidden */
+	type SweepRoomInfo = {
+		id: string | undefined;
 	};
 	type SweepFloorInfo = {
 		id: string;
@@ -3408,10 +3523,10 @@ export declare namespace Tag {
 		 * Modifying the contents of this array will automatically sync updates to the tag and notify any existing observables.
 		 */
 		keywords: string[];
-		/** Read-only Font Awesome id for icons set in workshop, e.g. "face-grin-tongue-squint"
-		 * This value does not change if [[Tag.editIcon]] is used. This value is an empty string if no fontId was set.
-		*/
+		/** Read-only Font Awesome id for icons set in workshop, e.g. "face-grin-tongue-squint" */
 		fontId: string;
+		/** The icon id for the tag, for use with Tag.editIcon */
+		iconId: string;
 	};
 	/**
 	 * Things such as media, etc that can be attached to a Tag.
@@ -3460,8 +3575,12 @@ export declare namespace Tag {
 	 * @internal
 	 * @experimental
 	 */
-	type ProgressOptions = {
+	type SaveToLayerOptions = {
 		progress?: (percentComplete: number) => void;
+		/** An array of tags that should be updated */
+		tagsToUpdate?: string[];
+		/** An array of tags that should be skipped */
+		tagsToIgnore?: string[];
 	};
 	/**
 	 * @hidden
@@ -3609,7 +3728,7 @@ export interface Tag {
 	 *
 	 * @param options
 	 */
-	saveToLayer(options: Partial<Tag.ProgressOptions>): Promise<string[]>;
+	saveToLayer(options: Partial<Tag.SaveToLayerOptions>): Promise<string[]>;
 	/**
 	 * @hidden
 	 * @internal
@@ -4627,8 +4746,12 @@ export declare namespace View {
 		toggle(active?: boolean): Promise<void>;
 		/**
 		 * A subset of the Tag namespace's functionality to manipulate Tags on this layer.
+		 *
+		 * Provides access to Tag mutations including Tag.add to add directly to a layer.
+		 *
+		 * Does not include observables or enums.
 		 */
-		Tag: Partial<Tag>;
+		Tag: Omit<Tag, "attachments" | "data" | "openTags" | "close" | "dock" | "open" | "registerAttachment" | "registerSandbox" | "toggleDocking" | "toggleNavControls" | "toggleSharing">;
 	}
 }
 export interface View {
