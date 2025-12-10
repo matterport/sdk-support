@@ -1,4 +1,4 @@
-import type { Mesh, TorusGeometry, MeshBasicMaterial, ColorRepresentation, SphereGeometry } from 'three';
+import type { Mesh, TorusGeometry, ShaderMaterial, ColorRepresentation, SphereGeometry } from 'three';
 import type { MpSdk } from '@common/public/assets/sdk';
 
 // Additional Typescript resources
@@ -18,9 +18,9 @@ type Inputs = {
 };
 
 export class TagComponent extends SceneComponent implements ITagComponent {
-  private mesh: Mesh<SphereGeometry | TorusGeometry, MeshBasicMaterial> | undefined;
-  private material: MeshBasicMaterial | undefined;
-  private material2: MeshBasicMaterial | undefined;
+  private mesh: Mesh<SphereGeometry | TorusGeometry, ShaderMaterial> | undefined;
+  private material: ShaderMaterial | undefined;
+  private material2: ShaderMaterial | undefined;
 
   inputs: Inputs = {
     tagId: '',

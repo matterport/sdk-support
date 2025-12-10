@@ -14,6 +14,12 @@
     "test": "yarn workspaces run test",
     "install": "yarn run matterport-assets common/public/assets"
   },
+  "devDependencies": {
+    "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0",
+    "@types/three": "0.176.0",
+    "eslint": "^7.7.0"
+  },
   "dependencies": {
     "three": "0.176.0",
     "prettier": "^3.5.3",

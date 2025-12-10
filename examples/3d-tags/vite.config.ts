@@ -10,7 +10,7 @@ export default defineConfig({
     tsconfigPaths()
   ],
   server: {
-    host: '127.0.0.1',
+    host: 'localhost',
   },
   build: {
     // Disables the preload.

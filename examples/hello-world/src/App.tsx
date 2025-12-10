@@ -1,4 +1,4 @@
-import config from '@root/.sdk_examples.config.json';
+import config from '../../../.sdk_examples.config.json';
 import { useState, useEffect } from 'react';
 import { WebComponent } from '@common/components';
 import type { MpSdk } from '@common/public/assets/sdk';
