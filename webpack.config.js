@@ -76,6 +76,13 @@ module.exports = {
    * @see https://webpack.js.org/configuration/dev-server/
    */
   devServer: {
-    port: 3000
+    port: 3000,
+    // Forward API calls to the backend so the client never needs the secret.
+    proxy: [
+      {
+        context: ['/api'],
+        target: 'http://localhost:3001',
+      },
+    ],
   }
 };
