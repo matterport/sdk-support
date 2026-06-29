@@ -38,5 +38,20 @@ The OAuth client credentials (`GOV_PME_CLIENT_ID` / `GOV_PME_CLIENT_SECRET`)
 `GOV_KEY` is a publishable application key and is the only credential that is
 intentionally present in the client bundle.
 
-> Production: serve the backend behind your own auth/session and tighten CORS;
-> the dev-server proxy is for local development only.
+### Endpoint authorization
+Because `/api/pme-token` mints tokens for **private** models, it is guarded by
+two independent layers in `server/auth.ts`:
+
+| Layer | Env var | Behavior |
+| --- | --- | --- |
+| Caller auth | `PME_API_TOKEN` | If set, callers must send `Authorization: Bearer <token>` or get `401`. If unset, the endpoint runs **open** and logs a startup warning (local dev only). |
+| Model allowlist | `PME_ALLOWED_MODELS` | Comma-separated SIDs the server may mint for. A request for any other SID gets `403`. If unset, all SIDs are allowed. |
+
+Responses: `400` (missing `model`), `401` (failed caller auth), `403` (model
+not allowed), `500` (upstream Matterport error).
+
+> **A browser cannot safely hold `PME_API_TOKEN`** — putting it in client code
+> re-exposes a secret. The bearer check is meant for **server-to-server** use.
+> For a browser app, front `/api/pme-token` with your own authenticated session
+> (cookie/JWT) and replace `authorize()` in `server/auth.ts` with that check.
+> Also tighten CORS for production; the dev-server proxy is local-only.
