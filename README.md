@@ -1,5 +1,5 @@
 
-# Bundle SDK for Gov Cloud
+# Bundle SDK — Private Model Embed (PME)
 
 ## Getting Started
 ### Step 1 - Download & import Bundle SDK
@@ -26,7 +26,7 @@
 The dev server proxies `/api/*` to the backend.
 
 ## Security model
-The OAuth client credentials (`GOV_PME_CLIENT_ID` / `GOV_PME_CLIENT_SECRET`)
+The OAuth client credentials (`PME_CLIENT_ID` / `PME_CLIENT_SECRET`)
 **never reach the browser**. All credential use happens server-side:
 
 - `server/pme.ts` runs the OAuth `client_credentials` grant and mints the PME
@@ -35,8 +35,12 @@ The OAuth client credentials (`GOV_PME_CLIENT_ID` / `GOV_PME_CLIENT_SECRET`)
   the short-lived `{ access_token, expires_in }`.
 - `src/pme.ts` (client) just calls that endpoint — no secret is bundled.
 
-`GOV_KEY` is a publishable application key and is the only credential that is
+`SDK_KEY` is a publishable application key and is the only credential that is
 intentionally present in the client bundle.
+
+The example targets the standard Matterport cloud (`api.matterport.com` /
+`my.matterport.com`). If you run against Gov Cloud, uncomment the `gc1-*` host
+lines in `server/pme.ts` and `src/index.ts`.
 
 ### Endpoint authorization
 Because `/api/pme-token` mints tokens for **private** models, it is guarded by

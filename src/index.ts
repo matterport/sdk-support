@@ -11,11 +11,12 @@ import { getPMEAccessToken } from "./pme.ts";
  * Showcase Varibles
  */
 const showcaseIframe = document.getElementById("showcase") as HTMLIFrameElement;
-const GOV_KEY = process.env.GOV_KEY || "";
-const DOMAIN = "gc1-app.matterport.com";
+const SDK_KEY = process.env.SDK_KEY || "";
+const DOMAIN = "my.matterport.com";
+// const DOMAIN = "gc1-app.matterport.com"; // uncomment if you're using Gov Cloud
 const MODEL_ID = ""; // Set your Model SID here
 
-console.log("=== GOV_KEY:", GOV_KEY);
+console.log("=== SDK_KEY:", SDK_KEY);
 
 /**
  * Connect to MpSdk 
@@ -23,7 +24,7 @@ console.log("=== GOV_KEY:", GOV_KEY);
  */
 const setupPME = async (accessToken: any) => {
   // Construct the src URL for the iframe
-  const src = `/bundle/showcase.html?m=${MODEL_ID}&play=1&qs=1&apiHost=https://${DOMAIN}&applicationKey=${GOV_KEY}`;
+  const src = `/bundle/showcase.html?m=${MODEL_ID}&play=1&qs=1&apiHost=https://${DOMAIN}&applicationKey=${SDK_KEY}`;
 
   // Set iframe src
   showcaseIframe.setAttribute("src", src);

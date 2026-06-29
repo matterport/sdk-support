@@ -1,10 +1,11 @@
 // SERVER-SIDE ONLY.
-// This module reads GOV_PME_CLIENT_SECRET and must never be imported into the
+// This module reads PME_CLIENT_SECRET and must never be imported into the
 // browser bundle. It runs inside the Express server (see server/index.ts).
 
-const GOV_PME_CLIENT_ID = process.env.GOV_PME_CLIENT_ID || "";
-const GOV_PME_CLIENT_SECRET = process.env.GOV_PME_CLIENT_SECRET || "";
-const GOV_DOMAIN = "gc1-api.matterport.com";
+const PME_CLIENT_ID = process.env.PME_CLIENT_ID || "";
+const PME_CLIENT_SECRET = process.env.PME_CLIENT_SECRET || "";
+const API_DOMAIN = "api.matterport.com";
+// const API_DOMAIN = "gc1-api.matterport.com"; // uncomment if you're using Gov Cloud
 
 /**
  * Generate a Matterport Private Model Embed Link.
@@ -15,7 +16,7 @@ const createMatterportEmbedLink = async (
   modelId: string,
   validFor: string = "1m"
 ): Promise<any> => {
-  const graphqlEndpoint = `https://${GOV_DOMAIN}/api/models/graph`;
+  const graphqlEndpoint = `https://${API_DOMAIN}/api/models/graph`;
 
   const query = `
     mutation createLink($modelId: ID!, $clientId: ID!, $clientSecret: String!, $validFor: Duration) {
@@ -35,8 +36,8 @@ const createMatterportEmbedLink = async (
 
   const variables = {
     modelId,
-    clientId: GOV_PME_CLIENT_ID,
-    clientSecret: GOV_PME_CLIENT_SECRET,
+    clientId: PME_CLIENT_ID,
+    clientSecret: PME_CLIENT_SECRET,
     validFor,
   };
 
@@ -65,12 +66,12 @@ const createMatterportEmbedLink = async (
  * @see https://matterport.github.io/showcase-sdk/oauth_private_model_embed.html#authorizing-to-the-matterport-api
  */
 const getOauthAccessToken = async (): Promise<any> => {
-  const OAUTH_ENDPOINT = `https://${GOV_DOMAIN}/api/oauth/token`;
+  const OAUTH_ENDPOINT = `https://${API_DOMAIN}/api/oauth/token`;
 
   const params = new URLSearchParams();
   params.append("grant_type", "client_credentials");
-  params.append("client_id", GOV_PME_CLIENT_ID);
-  params.append("client_secret", GOV_PME_CLIENT_SECRET);
+  params.append("client_id", PME_CLIENT_ID);
+  params.append("client_secret", PME_CLIENT_SECRET);
 
   const response = await fetch(OAUTH_ENDPOINT, {
     method: "POST",
@@ -95,8 +96,8 @@ const getOauthAccessToken = async (): Promise<any> => {
 export const getPMEAccessToken = async (
   modelSid: string
 ): Promise<{ access_token: string; expires_in: number | string }> => {
-  if (!GOV_PME_CLIENT_ID || !GOV_PME_CLIENT_SECRET) {
-    throw new Error("Missing GOV_PME_CLIENT_ID / GOV_PME_CLIENT_SECRET");
+  if (!PME_CLIENT_ID || !PME_CLIENT_SECRET) {
+    throw new Error("Missing PME_CLIENT_ID / PME_CLIENT_SECRET");
   }
 
   // Step 1 - OAuth access token (uses the client secret)

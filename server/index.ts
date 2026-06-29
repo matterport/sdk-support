@@ -1,5 +1,5 @@
 // SERVER-SIDE ONLY.
-// Minimal backend that holds the Gov Cloud client secret and exposes a single
+// Minimal backend that holds the PME client secret and exposes a single
 // endpoint the browser can call to obtain a short-lived PME access token.
 
 import "dotenv/config";
